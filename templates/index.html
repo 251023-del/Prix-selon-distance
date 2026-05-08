@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transport Mauritanie - Gestion</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-profile">
+      <div class="avatar-wrap">TM</div>
+      <div class="profile-name">Admin Mauritanie</div>
+      <div class="profile-email">contact@transport.mr</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-target="dashboard">
+        <span class="nav-icon">📊</span> Tableau de bord
+      </a>
+      <a href="#" class="nav-item" data-target="update-prices">
+        <span class="nav-icon">💰</span> Mise à jour des prix
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="hamburger" id="menu-toggle">☰</button>
+      <h1 class="topbar-title"><span class="dot"></span> Système de Gestion des Tarifs</h1>
+      <div class="topbar-right">
+        <span class="topbar-badge">RIM - 2026</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <section id="dashboard" class="page-section active">
+        <div class="hero-greeting">
+          <div class="hero-text">
+            <h2>Bienvenue dans votre interface</h2>
+            <p>Outil de gestion des tarifs de transport interurbain.</p>
+          </div>
+          <span class="hero-icon">🌍</span>
+        </div>
+
+        <div class="trip-card">
+          <h3>Simulateur de tarif</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ville de Départ</label>
+              <select id="depart">
+                <option value="Nouakchott">Nouakchott</option>
+                <option value="Nouadhibou">Nouadhibou</option>
+                <option value="Atar">Atar</option>
+                <option value="Rosso">Rosso</option>
+              </select>
+            </div>
+            <button class="swap-btn">⇄</button>
+            <div class="form-group">
+              <label>Ville d'Arrivée</label>
+              <select id="arrivee">
+                <option value="Nouadhibou">Nouadhibou</option>
+                <option value="Nouakchott">Nouakchott</option>
+                <option value="Zouérat">Zouérat</option>
+                <option value="Kiffa">Kiffa</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-calc" id="btn-calc">Calculer le trajet</button>
+          
+          <div id="calc-result" class="result-box" style="display:none;">
+            <div class="result-header">Détails du trajet</div>
+            <div class="result-body">
+              <div class="route-display">
+                <span class="city-badge" id="res-depart">---</span>
+                <span class="route-arrow">➔</span>
+                <span class="city-badge" id="res-arrivee">---</span>
+              </div>
+              <div class="price-display">
+                <span class="val" id="res-price">0</span> <span class="unit">MRU</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="update-prices" class="page-section">
+        <div class="step-box">
+          <h3>Configuration des nouveaux tarifs</h3>
+          <p class="step-desc">Choisissez le nombre de lignes à mettre à jour :</p>
+          <div class="nb-input-row">
+            <input type="number" id="nb-lignes" value="3" min="1" max="15">
+            <button class="btn-generate" id="btn-generate-rows">Générer le tableau</button>
+          </div>
+        </div>
+
+        <div id="update-container" class="step-box" style="display:none;">
+          <div class="table-scroll">
+            <table class="prix-input-table">
+              <thead>
+                <tr>
+                  <th>Rang</th>
+                  <th>Origine</th>
+                  <th>Destination</th>
+                  <th>Prix (MRU)</th>
+                </tr>
+              </thead>
+              <tbody id="price-rows"></tbody>
+            </table>
+          </div>
+          <button class="btn-confirm" id="btn-save-prices">💾 Enregistrer les modifications</button>
+        </div>
+
+        <div class="progress-wrap" id="sync-progress">
+          <div class="progress-label">Synchronisation avec la base de données...</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" id="p-bar"></div></div>
+        </div>
+        
+        <div class="update-result" id="final-msg">
+          <h4>✅ Données sauvegardées</h4>
+          <p>La base de données a été mise à jour avec succès.</p>
+        </div>
+      </section>
+    </div>
+    
+    <footer class="main-footer">
+      © 2026 Transport Mauritanie - Système de Gestion Intégré (SGI)
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
