@@ -3,136 +3,1061 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Transport Mauritanie - Gestion</title>
-  
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="style.css">
+  <title>Transport Mauritanie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue:        #21252d;
+      --blue-dark:   #293654;
+      --blue-light:  #344567;
+      --blue-soft:   #e8eeff;
+      --blue-mid:    #c2d0f8;
+      --accent:      #a77915;
+      --accent2:     #ff6b6b;
+      --sidebar-bg:  #293245;
+      --sidebar-w:   260px;
+      --card:        #ffffff;
+      --bg:          #f0f4ff;
+      --text:        #1e2a4a;
+      --text-light:  #232834;
+      --radius:      16px;
+      --shadow:      0 8px 32px rgba(43,82,168,.13);
+      --green:       #1a7a4a;
+      --green-soft:  #e8f5ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Nunito', sans-serif; background: var(--bg); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: linear-gradient(175deg, #313f5c 0%, #2f4064 60%, #222a40 100%);
+      min-height: 100vh; display: flex; flex-direction: column;
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+      box-shadow: 4px 0 24px rgba(43,82,168,.22);
+      transition: transform .35s cubic-bezier(.4,0,.2,1);
+    }
+    .sidebar-profile {
+      padding: 36px 24px 28px; display: flex; flex-direction: column;
+      align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .avatar-wrap {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: rgba(255,255,255,.18); border: 3px solid rgba(255,255,255,.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; color: #fff; font-weight: 800; overflow: hidden; position: relative;
+    }
+    .avatar-wrap::after {
+      content: ''; position: absolute; bottom: 4px; right: 4px;
+      width: 12px; height: 12px; background: #4cd964;
+      border-radius: 50%; border: 2px solid #2a52a8;
+    }
+    .profile-name  { color: #fff; font-size: 1.05rem; font-weight: 800; letter-spacing: .3px; }
+    .profile-email { color: rgba(255,255,255,.6); font-size: .78rem; font-weight: 600; }
+    .sidebar-nav { padding: 20px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 14px; padding: 13px 16px;
+      border-radius: 12px; color: rgba(255,255,255,.75);
+      font-size: .95rem; font-weight: 700; cursor: pointer;
+      transition: all .2s; text-decoration: none; position: relative;
+    }
+    .nav-item:hover  { background: rgba(255,255,255,.13); color: #fff; }
+    .nav-item.active { background: rgba(255,255,255,.2);  color: #fff; }
+    .nav-item.active::before {
+      content: ''; position: absolute; left: 0; top: 25%; bottom: 25%;
+      width: 4px; background: var(--accent); border-radius: 0 4px 4px 0;
+    }
+    .nav-icon { font-size: 1.2rem; width: 26px; text-align: center; flex-shrink: 0; }
+    .nav-divider { height: 1px; background: rgba(255,255,255,.1); margin: 8px 16px; }
+    .sidebar-footer { padding: 16px 12px 28px; }
+    .lang-toggle { display: flex; gap: 6px; padding: 0 4px; margin-bottom: 12px; }
+    .lang-btn {
+      flex: 1; padding: 8px; border: 2px solid rgba(255,255,255,.3); border-radius: 10px;
+      background: transparent; color: rgba(255,255,255,.7);
+      font-size: .85rem; font-weight: 800; cursor: pointer; transition: all .2s;
+      font-family: 'Nunito', sans-serif;
+    }
+    .lang-btn:hover  { background: rgba(255,255,255,.15); }
+    .lang-btn.active { background: #fff; color: var(--blue-dark); border-color: #fff; }
+
+    /* ══ MAIN ══ */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar {
+      background: #fff; padding: 18px 36px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 16px rgba(43,82,168,.07);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title { font-size: 1.3rem; font-weight: 900; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .topbar-title span.dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; display: inline-block; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .topbar-badge { background: var(--blue-soft); color: var(--blue-dark); padding: 6px 14px; border-radius: 20px; font-size: .8rem; font-weight: 800; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; font-size: 1.5rem; color: var(--text); }
+
+    /* ══ CONTENT ══ */
+    .content { padding: 36px; flex: 1; }
+    .page-section { display: none; animation: fadeIn .3s ease; }
+    .page-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .hero-greeting {
+      background: linear-gradient(120deg, var(--blue) 0%, var(--blue-light) 100%);
+      border-radius: var(--radius); padding: 28px 32px; color: #fff;
+      margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between;
+      overflow: hidden; position: relative;
+    }
+    .hero-greeting::before { content: ''; position: absolute; right: -30px; top: -30px; width: 200px; height: 200px; background: rgba(255,255,255,.07); border-radius: 50%; }
+    .hero-greeting::after  { content: ''; position: absolute; right: 40px; bottom: -50px; width: 140px; height: 140px; background: rgba(255,255,255,.05); border-radius: 50%; }
+    .hero-text h2 { font-size: 1.45rem; font-weight: 900; margin-bottom: 4px; }
+    .hero-text p  { font-size: .9rem; opacity: .8; }
+    .hero-icon    { font-size: 3.5rem; position: relative; z-index: 1; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: #fff; border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 14px; transition: transform .2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+    .stat-icon.blue { background: var(--blue-soft); }
+    .stat-icon.gold { background: #fff4dc; }
+    .stat-icon.red  { background: #ffe8e8; }
+    .stat-val { font-size: 1.5rem; font-weight: 900; color: var(--text); }
+    .stat-lbl { font-size: .78rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+    .stat-sub { font-size: .75rem; color: #273a2a; font-weight: 800; margin-top: 2px; }
+
+    .trip-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px; margin-bottom: 24px; }
+    .trip-card h3 { font-size: 1.05rem; font-weight: 900; color: var(--text); margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
+    .trip-card h3::after { content: ''; flex: 1; height: 2px; background: var(--blue-soft); border-radius: 2px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 14px; margin-bottom: 24px; }
+    .form-group label { display: block; font-size: .78rem; font-weight: 800; color: var(--text-light); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 8px; }
+    .form-group select, .form-group input {
+      width: 100%; padding: 13px 16px;
+      border: 2px solid #dde6ff; border-radius: 12px;
+      font-size: .97rem; color: var(--text); background: #f7f9ff;
+      font-family: 'Nunito', sans-serif; font-weight: 700;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-group select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%233b6fd4' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center; background-color: #f7f9ff; cursor: pointer;
+    }
+    .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(59,111,212,.12); }
+
+    .swap-btn {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 2px solid var(--blue-mid); background: #fff; color: var(--blue);
+      font-size: 1.3rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s; flex-shrink: 0; margin-bottom: 2px;
+    }
+    .swap-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .btn-calc {
+      width: 100%; padding: 15px;
+      background: linear-gradient(90deg, var(--blue) 0%, var(--blue-light) 100%);
+      color: #fff; border: none; border-radius: 12px;
+      font-size: 1.05rem; font-weight: 900; cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      box-shadow: 0 4px 16px rgba(59,111,212,.35);
+      transition: opacity .2s, transform .15s, box-shadow .2s;
+    }
+    .btn-calc:hover  { opacity: .92; transform: translateY(-2px); }
+    .btn-calc:active { transform: translateY(0); }
+
+    .result-header {
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      color: #fff; border-radius: 12px 12px 0 0;
+      padding: 15px 22px; font-weight: 800; font-size: 1rem;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .result-body { background: #f7f9ff; border: 2px solid #dde6ff; border-top: none; border-radius: 0 0 12px 12px; padding: 22px; }
+    .route-display { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .city-badge { background: var(--blue); color: #fff; padding: 7px 18px; border-radius: 24px; font-size: .95rem; font-weight: 800; }
+    .route-arrow { color: var(--accent); font-size: 1.6rem; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .stat-box { background: #fff; border: 1.5px solid #dde6ff; border-radius: 12px; padding: 16px 10px; text-align: center; }
+    .stat-box .val { font-size: 1.3rem; font-weight: 900; color: var(--blue); }
+    .stat-box .val.price-val { color: var(--accent); font-size: 1.5rem; }
+    .stat-box .lbl { font-size: .72rem; color: var(--text-light); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
+    .action-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .btn-pay {
+      padding: 12px 26px;
+      background: linear-gradient(90deg, var(--accent), #4f4022);
+      color: #fff; border: none; border-radius: 12px;
+      font-size: 1rem; font-weight: 900; cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      box-shadow: 0 4px 14px rgba(94,70,17,.35);
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-pay:hover { opacity: .9; transform: translateY(-2px); }
+    .cancel-link { color: #c0392b; font-size: .92rem; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .cancel-link:hover { opacity: .7; }
+    .error-box { display: none; margin-top: 16px; background: #fff0f0; border: 1px solid #ffc5c5; border-radius: 12px; padding: 12px 18px; color: #c0392b; font-size: .92rem; font-weight: 700; }
+
+    .trajets-wrap { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; }
+    .trajets-wrap h3 { font-size: 1.05rem; font-weight: 900; color: var(--text); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+    .btn-refresh { margin-bottom: 16px; padding: 9px 20px; background: var(--blue-soft); border: none; border-radius: 10px; color: var(--blue-dark); font-size: .88rem; font-weight: 800; cursor: pointer; transition: all .2s; font-family: 'Nunito', sans-serif; }
+    .btn-refresh:hover { background: var(--blue); color: #fff; }
+    .trajets-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .trajets-table th { background: var(--blue-soft); color: var(--blue-dark); text-align: left; padding: 11px 14px; font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; border-bottom: 2px solid var(--blue-mid); }
+    .trajets-table td { padding: 11px 14px; border-bottom: 1px solid #eef2ff; color: var(--text); font-weight: 600; }
+    .trajets-table tr:last-child td { border-bottom: none; }
+    .trajets-table tr:hover td { background: #f7f9ff; }
+    .empty-msg { color: var(--text-light); font-size: .9rem; text-align: center; padding: 24px 0; font-weight: 700; }
+
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .bar-label { width: 65px; font-size: .78rem; font-weight: 700; color: var(--text-light); flex-shrink: 0; }
+    .bar-track { flex: 1; height: 22px; background: #f0f4ff; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--blue-light)); border-radius: 6px; transition: width .6s ease; }
+    .bar-val { width: 24px; font-size: .82rem; font-weight: 900; color: var(--blue); text-align: right; }
+    .top-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f4ff; }
+    .top-item:last-child { border-bottom: none; }
+    .top-rank { width: 24px; height: 24px; border-radius: 50%; background: var(--blue-soft); color: var(--blue-dark); font-size: .75rem; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .top-route { font-weight: 700; font-size: .9rem; color: var(--text); }
+    .top-price { font-size: .82rem; font-weight: 800; color: var(--accent); }
+
+    .main-footer { text-align: center; color: var(--text-light); font-size: .78rem; font-weight: 600; padding: 16px 36px 24px; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 90; }
+
+    /* ══════════════════════════════════════════
+       ONGLET MISE À JOUR DES PRIX
+    ══════════════════════════════════════════ */
+
+    /* Étape 1 : choisir le nombre de lignes */
+    .step-box {
+      background: #fff; border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 32px; margin-bottom: 24px;
+    }
+    .step-box h3 { font-size: 1.05rem; font-weight: 900; color: var(--text); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    .step-box h3::after { content: ''; flex: 1; height: 2px; background: var(--blue-soft); border-radius: 2px; }
+
+    .nb-input-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .nb-input-row input[type="number"] {
+      width: 130px; padding: 13px 16px;
+      border: 2px solid #dde6ff; border-radius: 12px;
+      font-size: 1.1rem; font-weight: 800; color: var(--text);
+      background: #f7f9ff; font-family: 'Nunito', sans-serif;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .nb-input-row input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(59,111,212,.12); }
+    .btn-generate {
+      padding: 13px 28px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      color: #fff; border: none; border-radius: 12px;
+      font-size: .97rem; font-weight: 900; cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      box-shadow: 0 4px 14px rgba(59,111,212,.3);
+      transition: all .2s;
+    }
+    .btn-generate:hover { opacity: .9; transform: translateY(-1px); }
+
+    /* Tableau de saisie des prix fixes */
+    .prix-table-wrap { overflow-x: auto; }
+    .prix-input-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .prix-input-table th {
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      color: #fff; padding: 12px 16px; text-align: left;
+      font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .6px;
+    }
+    .prix-input-table th:first-child { border-radius: 10px 0 0 0; }
+    .prix-input-table th:last-child  { border-radius: 0 10px 0 0; }
+    .prix-input-table td { padding: 10px 12px; border-bottom: 1px solid #eef2ff; vertical-align: middle; }
+    .prix-input-table tr:last-child td { border-bottom: none; }
+    .prix-input-table tr:hover td { background: #f7f9ff; }
+    .prix-input-table select, .prix-input-table input[type="number"] {
+      width: 100%; padding: 9px 12px;
+      border: 1.5px solid #dde6ff; border-radius: 9px;
+      font-size: .9rem; font-weight: 700; color: var(--text);
+      background: #f7f9ff; font-family: 'Nunito', sans-serif;
+      transition: border-color .2s;
+    }
+    .prix-input-table select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%233b6fd4' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center; background-color: #f7f9ff; cursor: pointer;
+    }
+    .prix-input-table select:focus, .prix-input-table input:focus { outline: none; border-color: var(--blue); }
+    .row-num { width: 36px; height: 36px; border-radius: 50%; background: var(--blue-soft); color: var(--blue-dark); font-weight: 900; font-size: .85rem; display: flex; align-items: center; justify-content: center; margin: auto; }
+
+    /* Bouton confirmer */
+    .btn-confirm {
+      width: 100%; padding: 15px;
+      background: linear-gradient(90deg, var(--green), #23a060);
+      color: #fff; border: none; border-radius: 12px;
+      font-size: 1.05rem; font-weight: 900; cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      box-shadow: 0 4px 16px rgba(26,122,74,.3);
+      transition: all .2s; margin-top: 20px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-confirm:hover  { opacity: .92; transform: translateY(-2px); }
+    .btn-confirm:active { transform: translateY(0); }
+    .btn-confirm:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    /* Barre de chargement */
+    .progress-wrap {
+      display: none; margin-top: 24px;
+      background: #fff; border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 28px;
+    }
+    .progress-label { font-size: .95rem; font-weight: 800; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+    .progress-bar-track {
+      width: 100%; height: 18px; background: #eef2ff;
+      border-radius: 20px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--blue), #6b8ef5);
+      border-radius: 20px;
+      transition: width .4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer { to { left: 100%; } }
+    .progress-steps { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .progress-step {
+      display: flex; align-items: center; gap: 10px;
+      font-size: .85rem; font-weight: 700; color: #aaa;
+      transition: color .3s;
+    }
+    .progress-step.done  { color: var(--green); }
+    .progress-step.active{ color: var(--blue-dark); }
+    .progress-step-icon { font-size: 1rem; width: 22px; text-align: center; }
+
+    /* Résultat final */
+    .update-result {
+      display: none; margin-top: 24px;
+      background: var(--green-soft); border: 2px solid #a9dfbf;
+      border-radius: var(--radius); padding: 24px;
+    }
+    .update-result-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .update-result-header .big-check { font-size: 2.2rem; }
+    .update-result-header h4 { font-size: 1.1rem; font-weight: 900; color: var(--green); }
+    .update-result-header p  { font-size: .85rem; color: #555; font-weight: 600; }
+    .update-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .update-stat { background: #fff; border-radius: 12px; padding: 14px 12px; text-align: center; border: 1.5px solid #c0dfc9; }
+    .update-stat .u-val { font-size: 1.35rem; font-weight: 900; color: var(--green); }
+    .update-stat .u-lbl { font-size: .72rem; color: #777; margin-top: 3px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
+
+    .preview-table-wrap { overflow-x: auto; border-radius: 10px; border: 1.5px solid #c0dfc9; }
+    .preview-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    .preview-table th {
+      background: var(--green); color: #fff;
+      padding: 10px 14px; text-align: left;
+      font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+    }
+    .preview-table td { padding: 9px 14px; border-bottom: 1px solid #e0f0e8; font-weight: 600; color: var(--text); }
+    .preview-table tr:last-child td { border-bottom: none; }
+    .preview-table tr:hover td { background: #f0faf4; }
+    .price-highlight { color: var(--green); font-weight: 900; font-size: .95rem; }
+    .rate-badge { background: var(--green-soft); color: var(--green); border: 1px solid #a9dfbf; padding: 4px 10px; border-radius: 20px; font-size: .75rem; font-weight: 800; display: inline-block; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main { margin-left: 0; }
+      .hamburger { display: block; }
+      .content { padding: 20px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .swap-btn { display: none; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .update-stats-row { grid-template-columns: 1fr 1fr; }
+      .dash-bottom { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 500px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .update-stats-row { grid-template-columns: 1fr; }
+    }
+
+    /* RTL */
+    [dir="rtl"] body { font-family: 'Cairo', 'Nunito', sans-serif; }
+    [dir="rtl"] .sidebar { left: auto; right: 0; box-shadow: -4px 0 24px rgba(43,82,168,.22); }
+    [dir="rtl"] .main { margin-left: 0; margin-right: var(--sidebar-w); }
+    [dir="rtl"] .nav-item.active::before { left: auto; right: 0; border-radius: 4px 0 0 4px; }
+    [dir="rtl"] .form-group select { background-position: left 14px center; padding-right: 16px; padding-left: 40px; }
+    [dir="rtl"] .prix-input-table select { background-position: left 10px center; padding-left: 32px; padding-right: 12px; }
+    @media (max-width: 900px) {
+      [dir="rtl"] .sidebar { transform: translateX(100%); }
+      [dir="rtl"] .sidebar.open { transform: translateX(0); }
+      [dir="rtl"] .main { margin-right: 0; }
+    }
+  </style>
 </head>
 <body>
 
-  <div class="sidebar-overlay" id="overlay"></div>
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
 
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-profile">
-      <div class="avatar-wrap">TM</div>
-      <div class="profile-name">Admin Mauritanie</div>
-      <div class="profile-email">contact@transport.mr</div>
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-profile">
+    <div class="avatar-wrap">🇲🇷</div>
+    <div class="profile-name"  data-i18n="profile_name">Utilisateur</div>
+    <div class="profile-email">transport.mr</div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" onclick="showPage('home', this)">
+      <span class="nav-icon">🏠</span><span data-i18n="nav_home">Accueil</span>
+    </a>
+    <a class="nav-item" onclick="showPage('calculator', this)">
+      <span class="nav-icon"></span><span data-i18n="nav_calc">Calculer un trajet</span>
+    </a>
+    <a class="nav-item" onclick="showPage('trajets', this)">
+      <span class="nav-icon"></span><span data-i18n="nav_trajets">Trajets enregistrés</span>
+    </a>
+    <div class="nav-divider"></div>
+    <a class="nav-item" onclick="showPage('update-prix', this)">
+      <span class="nav-icon"></span><span data-i18n="nav_update">Mettre à jour les prix</span>
+    </a>
+    <a class="nav-item" onclick="showPage('settings', this)">
+      <span class="nav-icon">⚙️</span><span data-i18n="nav_settings">Paramètres</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('fr', this)">FR</button>
+      <button class="lang-btn"        onclick="setLang('ar', this)">عر</button>
     </div>
-    <nav class="sidebar-nav">
-      <a href="#" class="nav-item active" data-target="dashboard">
-        <span class="nav-icon">📊</span> Tableau de bord
-      </a>
-      <a href="#" class="nav-item" data-target="update-prices">
-        <span class="nav-icon">💰</span> Mise à jour des prix
-      </a>
-    </nav>
-  </aside>
+  </div>
+</aside>
 
-  <main class="main">
-    <header class="topbar">
-      <button class="hamburger" id="menu-toggle">☰</button>
-      <h1 class="topbar-title"><span class="dot"></span> Système de Gestion des Tarifs</h1>
-      <div class="topbar-right">
-        <span class="topbar-badge">RIM - 2026</span>
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <header class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title">
+      <span class="dot"></span>
+      <span data-i18n="topbar_title">Transport – Mauritanie</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-badge">🇲🇷 MRU</span>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══ PAGE : DASHBOARD ══ -->
+    <section class="page-section active" id="page-home">
+      <div class="hero-greeting">
+        <div class="hero-text">
+          <h2 data-i18n="hero_title">Tableau de bord </h2>
+          <p data-i18n="hero_sub">Vue d'ensemble du système de transport mauritanien</p>
+        </div>
+        <div class="hero-icon"></div>
       </div>
-    </header>
-
-    <div class="content">
-      <section id="dashboard" class="page-section active">
-        <div class="hero-greeting">
-          <div class="hero-text">
-            <h2>Bienvenue dans votre interface</h2>
-            <p>Outil de gestion des tarifs de transport interurbain.</p>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon blue">📍</div><div><div class="stat-val" id="db-nb-villes">–</div><div class="stat-lbl" data-i18n="stat_cities">Villes enregistrées</div></div></div>
+        <div class="stat-card"><div class="stat-icon gold">🛣️</div><div><div class="stat-val" id="db-nb-trajets">–</div><div class="stat-lbl" data-i18n="stat_trips">Trajets totaux</div><div class="stat-sub" id="db-trajets-mois"></div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">💲</div><div><div class="stat-val" id="db-avg-pkm">–</div><div class="stat-lbl" data-i18n="stat_rate">MRU / km moyen</div></div></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon gold">💰</div><div><div class="stat-val" id="db-avg-prix">–</div><div class="stat-lbl" data-i18n="stat_avg_price">Prix moyen (MRU)</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">📏</div><div><div class="stat-val" id="db-avg-dist">–</div><div class="stat-lbl" data-i18n="stat_avg_dist">Distance moyenne (km)</div></div></div>
+        <div class="stat-card"><div class="stat-icon red">🌅</div><div>
+          <div class="stat-lbl" style="margin-bottom:6px;" data-i18n="stat_period">Répartition</div>
+          <div style="display:flex;gap:16px;align-items:center;">
+            <div><div class="stat-val" id="db-matin" style="font-size:1.1rem;">–</div><div class="stat-lbl" data-i18n="matin">Matin</div></div>
+            <div style="width:1px;height:28px;background:#eee;"></div>
+            <div><div class="stat-val" id="db-apm" style="font-size:1.1rem;">–</div><div class="stat-lbl" data-i18n="apm">Après-midi</div></div>
           </div>
-          <span class="hero-icon">🌍</span>
-        </div>
+        </div></div>
+      </div>
+      <div class="dash-bottom" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="trip-card" style="margin-bottom:0;"><h3> <span data-i18n="top_trajets">Top trajets</span></h3><div id="db-top-trajets"><p class="empty-msg" data-i18n="loading">Chargement...</p></div></div>
+        <div class="trip-card" style="margin-bottom:0;"><h3> <span data-i18n="evolution">Évolution mensuelle</span></h3><div id="db-evolution"><p class="empty-msg" data-i18n="loading">Chargement...</p></div></div>
+      </div>
+    </section>
 
-        <div class="trip-card">
-          <h3>Simulateur de tarif</h3>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Ville de Départ</label>
-              <select id="depart">
-                <option value="Nouakchott">Nouakchott</option>
-                <option value="Nouadhibou">Nouadhibou</option>
-                <option value="Atar">Atar</option>
-                <option value="Rosso">Rosso</option>
-              </select>
+    <!-- ══ PAGE : CALCULATOR ══ -->
+    <section class="page-section" id="page-calculator">
+      <div class="trip-card">
+        <h3> <span data-i18n="choose_trip">Choisissez votre trajet</span></h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="departure">Ville de départ</label>
+            <select id="city-from">
+              <option value="">-- Départ --</option>
+              {% for c in cities %}
+              <option value="{{ c }}" data-original="{{ c }}" data-ar="{{ city_ar.get(c.lower(), '') }}">{{ c | capitalize }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button class="swap-btn" id="swap-btn">⇄</button>
+          <div class="form-group">
+            <label data-i18n="arrival">Ville d'arrivée</label>
+            <select id="city-to">
+              <option value="">-- Arrivée --</option>
+              {% for c in cities %}
+              <option value="{{ c }}" data-original="{{ c }}" data-ar="{{ city_ar.get(c.lower(), '') }}">{{ c | capitalize }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <button class="btn-calc" onclick="calcPrice()" data-i18n="calc_btn"> Calculer le prix</button>
+        <div class="error-box" id="error-msg"></div>
+        <div id="result" style="display:none;margin-top:24px;">
+          <div class="result-header">✅ <span data-i18n="result_title">Résultat du trajet</span></div>
+          <div class="result-body">
+            <div class="route-display">
+              <span class="city-badge" id="r-from"></span>
+              <span class="route-arrow">→</span>
+              <span class="city-badge" id="r-to"></span>
             </div>
-            <button class="swap-btn">⇄</button>
-            <div class="form-group">
-              <label>Ville d'Arrivée</label>
-              <select id="arrivee">
-                <option value="Nouadhibou">Nouadhibou</option>
-                <option value="Nouakchott">Nouakchott</option>
-                <option value="Zouérat">Zouérat</option>
-                <option value="Kiffa">Kiffa</option>
-              </select>
+            <div class="stats-grid">
+              <div class="stat-box"><div class="val" id="r-dist"></div><div class="lbl" data-i18n="distance">Distance (km)</div></div>
+              <div class="stat-box"><div class="val price-val" id="r-price"></div><div class="lbl" data-i18n="price">Prix (MRU)</div></div>
+              <div class="stat-box"><div class="val" id="r-pkm"></div><div class="lbl" data-i18n="per_km">MRU / km</div></div>
             </div>
-          </div>
-          <button class="btn-calc" id="btn-calc">Calculer le trajet</button>
-          
-          <div id="calc-result" class="result-box" style="display:none;">
-            <div class="result-header">Détails du trajet</div>
-            <div class="result-body">
-              <div class="route-display">
-                <span class="city-badge" id="res-depart">---</span>
-                <span class="route-arrow">➔</span>
-                <span class="city-badge" id="res-arrivee">---</span>
-              </div>
-              <div class="price-display">
-                <span class="val" id="res-price">0</span> <span class="unit">MRU</span>
-              </div>
+            <div class="action-row" style="margin-top:18px;">
+              <button class="btn-pay" onclick="goToPay()" data-i18n="pay_btn">💳 Passer au paiement</button>
+              <span class="cancel-link" onclick="cancelOp()" data-i18n="cancel">Annuler</span>
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="update-prices" class="page-section">
-        <div class="step-box">
-          <h3>Configuration des nouveaux tarifs</h3>
-          <p class="step-desc">Choisissez le nombre de lignes à mettre à jour :</p>
-          <div class="nb-input-row">
-            <input type="number" id="nb-lignes" value="3" min="1" max="15">
-            <button class="btn-generate" id="btn-generate-rows">Générer le tableau</button>
+    <!-- ══ PAGE : TRAJETS ══ -->
+    <section class="page-section" id="page-trajets">
+      <div class="trajets-wrap">
+        <h3> <span data-i18n="nav_trajets">Trajets enregistrés</span></h3>
+        <button class="btn-refresh" onclick="loadTrajets()">🔄 <span data-i18n="refresh">Actualiser</span></button>
+        <div id="trajets-container"><p class="empty-msg" data-i18n="loading">Chargement...</p></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         PAGE : METTRE À JOUR LES PRIX
+    ══════════════════════════════════════ -->
+    <section class="page-section" id="page-update-prix">
+
+      <!-- Hero -->
+      <div class="hero-greeting" style="background:linear-gradient(120deg,#1a5276 0%,#1a7a4a 100%);margin-bottom:24px;">
+        <div class="hero-text">
+          <h2 data-i18n="up_hero_title"> Mise à jour des prix</h2>
+          <p data-i18n="up_hero_sub">Définissez des prix fixes pour calculer tous les tarifs par interpolation linéaire</p>
+        </div>
+        <div class="hero-icon"></div>
+      </div>
+
+      <!-- Étape 1 : Nombre de trajets de référence -->
+      <div class="step-box" id="step1-box">
+        <h3>① <span data-i18n="up_step1">Combien de trajets de référence souhaitez-vous saisir ?</span></h3>
+        <div class="nb-input-row">
+          <input type="number" id="nb-lignes" min="1" max="50" value="3" placeholder="Ex: 3" />
+          <button class="btn-generate" onclick="genererLignes()" data-i18n="up_generate"> Générer le formulaire</button>
+        </div>
+        <p style="margin-top:12px;font-size:.82rem;color:#888;font-weight:600;" data-i18n="up_hint">
+          Ces trajets servent de base pour l'interpolation. Le prix/km moyen sera appliqué à toutes les autres combinaisons.
+        </p>
+      </div>
+
+      <!-- Étape 2 : Tableau de saisie (généré dynamiquement) -->
+      <div class="step-box" id="step2-box" style="display:none;">
+        <h3>② <span data-i18n="up_step2">Saisissez les prix fixes</span></h3>
+        <div class="prix-table-wrap">
+          <table class="prix-input-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="up_col_dep">Ville de départ</th>
+                <th data-i18n="up_col_arr">Ville d'arrivée</th>
+                <th data-i18n="up_col_prix">Prix fixe (MRU)</th>
+              </tr>
+            </thead>
+            <tbody id="prix-tbody"></tbody>
+          </table>
+        </div>
+        <button class="btn-confirm" id="btn-confirm" onclick="confirmerPrix()">
+          <span>🚀</span><span data-i18n="up_confirm">Confirmer et calculer tous les prix</span>
+        </button>
+      </div>
+
+      <!-- Barre de chargement -->
+      <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-label">⚙️ <span id="progress-text" data-i18n="up_processing">Calcul en cours...</span></div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+        <div class="progress-steps">
+          <div class="progress-step" id="ps-1"><span class="progress-step-icon">⏳</span><span data-i18n="ps1">Validation des données saisies</span></div>
+          <div class="progress-step" id="ps-2"><span class="progress-step-icon">⏳</span><span data-i18n="ps2">Calcul du taux prix/km par interpolation</span></div>
+          <div class="progress-step" id="ps-3"><span class="progress-step-icon">⏳</span><span data-i18n="ps3">Génération de toutes les combinaisons de villes</span></div>
+          <div class="progress-step" id="ps-4"><span class="progress-step-icon">⏳</span><span data-i18n="ps4">Mise à jour de la table trajet_prix en base</span></div>
+          <div class="progress-step" id="ps-5"><span class="progress-step-icon">⏳</span><span data-i18n="ps5">Finalisation et vérification</span></div>
+        </div>
+      </div>
+
+      <!-- Résultat final -->
+      <div class="update-result" id="update-result">
+        <div class="update-result-header">
+          <span class="big-check">✅</span>
+          <div>
+            <h4 data-i18n="up_success">Prix mis à jour avec succès !</h4>
+            <p id="up-summary"></p>
           </div>
         </div>
-
-        <div id="update-container" class="step-box" style="display:none;">
-          <div class="table-scroll">
-            <table class="prix-input-table">
-              <thead>
-                <tr>
-                  <th>Rang</th>
-                  <th>Origine</th>
-                  <th>Destination</th>
-                  <th>Prix (MRU)</th>
-                </tr>
-              </thead>
-              <tbody id="price-rows"></tbody>
-            </table>
-          </div>
-          <button class="btn-confirm" id="btn-save-prices">💾 Enregistrer les modifications</button>
+        <div class="update-stats-row">
+          <div class="update-stat"><div class="u-val" id="up-nb-villes">–</div><div class="u-lbl" data-i18n="stat_cities">Villes</div></div>
+          <div class="update-stat"><div class="u-val" id="up-nb-insert">–</div><div class="u-lbl" data-i18n="up_nb_insert">Trajets mis à jour</div></div>
+          <div class="update-stat"><div class="u-val" id="up-pkm">–</div><div class="u-lbl" data-i18n="up_pkm_calc">MRU/km interpolé</div></div>
         </div>
-
-        <div class="progress-wrap" id="sync-progress">
-          <div class="progress-label">Synchronisation avec la base de données...</div>
-          <div class="progress-bar-track"><div class="progress-bar-fill" id="p-bar"></div></div>
+        <h4 style="font-size:.92rem;font-weight:900;color:var(--green);margin-bottom:12px;" data-i18n="up_preview">Aperçu des 50 premiers tarifs calculés</h4>
+        <div class="preview-table-wrap">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th data-i18n="up_col_dep">Ville départ</th>
+                <th data-i18n="up_col_arr">Ville arrivée</th>
+                <th data-i18n="up_col_dist">Distance (km)</th>
+                <th data-i18n="up_col_prix">Prix (MRU)</th>
+              </tr>
+            </thead>
+            <tbody id="preview-tbody"></tbody>
+          </table>
         </div>
-        
-        <div class="update-result" id="final-msg">
-          <h4>✅ Données sauvegardées</h4>
-          <p>La base de données a été mise à jour avec succès.</p>
-        </div>
-      </section>
-    </div>
-    
-    <footer class="main-footer">
-      © 2026 Transport Mauritanie - Système de Gestion Intégré (SGI)
-    </footer>
-  </main>
+        <button class="btn-generate" onclick="resetUpdateForm()" style="margin-top:18px;background:linear-gradient(90deg,#555,#333);">
+          🔄 <span data-i18n="up_reset">Nouvelle mise à jour</span>
+        </button>
+      </div>
 
-  <script src="script.js"></script>
+    </section>
+
+    <!-- ══ PAGE : SETTINGS ══ -->
+    <section class="page-section" id="page-settings">
+      <div class="trip-card">
+        <h3>⚙️ <span data-i18n="nav_settings">Paramètres</span></h3>
+        <p style="color:var(--text-light);font-weight:600;" data-i18n="settings_placeholder">Paramètres de l'application à venir...</p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="main-footer" data-i18n="footer">Distances basées sur le fichier de données | Tarifs indicatifs en MRU</footer>
+</div>
+
+<script>
+// ══ TRADUCTIONS ══
+const T = {
+  fr: {
+    topbar_title:"Transport – Mauritanie", profile_name:"Utilisateur",
+    nav_home:"Accueil", nav_calc:"Calculer un trajet", nav_trajets:"Trajets enregistrés",
+    nav_update:"Mettre à jour les prix", nav_settings:"Paramètres",
+    hero_title:"Tableau de bord ", hero_sub:"Vue d'ensemble du système de transport mauritanien",
+    stat_cities:"Villes enregistrées", stat_trips:"Trajets totaux", stat_rate:"MRU / km moyen",
+    stat_avg_price:"Prix moyen (MRU)", stat_avg_dist:"Distance moyenne (km)", stat_period:"Répartition",
+    matin:"Matin", apm:"Après-midi", top_trajets:"Top trajets", evolution:"Évolution mensuelle",
+    choose_trip:"Choisissez votre trajet", departure:"Ville de départ", arrival:"Ville d'arrivée",
+    calc_btn:" Calculer le prix", result_title:"Résultat du trajet",
+    distance:"Distance (km)", price:"Prix (MRU)", per_km:"MRU / km",
+    pay_btn:" Passer au paiement", cancel:"Annuler",
+    refresh:"Actualiser", loading:"Chargement...", no_data:"Aucune donnée disponible",
+    settings_placeholder:"Paramètres de l'application à venir...",
+    footer:"Distances basées sur le fichier de données | Tarifs indicatifs en MRU",
+    err_select:"Veuillez sélectionner les deux villes.", err_same:"Veuillez choisir deux villes différentes.",
+    err_notfound:"Distance introuvable pour ces deux villes.",
+    select_dep:"-- Départ --", select_arr:"-- Arrivée --",
+    th_dep:"Départ", th_arr:"Arrivée", th_dist:"Distance", th_prix:"Prix", th_date:"Date", th_per:"Période",
+    trajets_mois:"ce mois",
+    // Update prix
+    up_hero_title:" Mise à jour des prix",
+    up_hero_sub:"Définissez des prix fixes pour calculer tous les tarifs par interpolation linéaire",
+    up_step1:"Combien de trajets de référence souhaitez-vous saisir ?",
+    up_generate:" Générer le formulaire",
+    up_hint:"Ces trajets servent de base pour l'interpolation. Le prix/km moyen sera appliqué à toutes les autres combinaisons.",
+    up_step2:"Saisissez les prix fixes",
+    up_col_dep:"Ville de départ", up_col_arr:"Ville d'arrivée", up_col_prix:"Prix fixe (MRU)",
+    up_col_dist:"Distance (km)",
+    up_confirm:"Confirmer et calculer tous les prix",
+    up_processing:"Calcul en cours...",
+    ps1:"Validation des données saisies",
+    ps2:"Calcul du taux prix/km par interpolation",
+    ps3:"Génération de toutes les combinaisons de villes",
+    ps4:"Mise à jour de la table trajet_prix en base",
+    ps5:"Finalisation et vérification",
+    up_success:"Prix mis à jour avec succès !",
+    up_nb_insert:"Trajets mis à jour", up_pkm_calc:"MRU/km interpolé",
+    up_preview:"Aperçu des 50 premiers tarifs calculés",
+    up_reset:"Nouvelle mise à jour",
+    up_err_empty:"Veuillez remplir toutes les lignes du formulaire.",
+    up_err_same:"Ligne {n} : les deux villes doivent être différentes.",
+    up_err_prix:"Ligne {n} : le prix doit être supérieur à 0."
+  },
+  ar: {
+    topbar_title:"النقل – موريتانيا", profile_name:"المستخدم",
+    nav_home:"الرئيسية", nav_calc:"حساب رحلة", nav_trajets:"الرحلات المسجلة",
+    nav_update:"تحديث الأسعار", nav_settings:"الإعدادات",
+    hero_title:"لوحة التحكم ", hero_sub:"نظرة عامة على منظومة النقل الموريتاني",
+    stat_cities:"المدن المسجلة", stat_trips:"إجمالي الرحلات", stat_rate:"أوقية / كم (متوسط)",
+    stat_avg_price:"متوسط السعر (أوقية)", stat_avg_dist:"متوسط المسافة (كم)", stat_period:"التوزيع",
+    matin:"صباح", apm:"مساء", top_trajets:"أفضل الرحلات", evolution:"التطور الشهري",
+    choose_trip:"اختر رحلتك", departure:"مدينة الانطلاق", arrival:"مدينة الوصول",
+    calc_btn:" احسب السعر", result_title:"نتيجة الرحلة",
+    distance:"المسافة (كم)", price:"السعر (أوقية)", per_km:"أوقية / كم",
+    pay_btn:" الانتقال إلى الدفع", cancel:"إلغاء",
+    refresh:"تحديث", loading:"جار التحميل...", no_data:"لا توجد بيانات",
+    settings_placeholder:"إعدادات التطبيق قريباً...",
+    footer:"المسافات من ملف البيانات | الأسعار تقريبية بالأوقية",
+    err_select:"يرجى اختيار المدينتين.", err_same:"يرجى اختيار مدينتين مختلفتين.",
+    err_notfound:"المسافة غير متوفرة لهاتين المدينتين.",
+    select_dep:"-- الانطلاق --", select_arr:"-- الوصول --",
+    th_dep:"الانطلاق", th_arr:"الوصول", th_dist:"المسافة", th_prix:"السعر", th_date:"التاريخ", th_per:"الفترة",
+    trajets_mois:"هذا الشهر",
+    up_hero_title:" تحديث الأسعار",
+    up_hero_sub:"حدد أسعاراً ثابتة لحساب جميع التعريفات بالاستيفاء الخطي",
+    up_step1:"كم عدد مسارات المرجع التي تريد إدخالها؟",
+    up_generate:"توليد النموذج",
+    up_hint:"تستخدم هذه المسارات كأساس للاستيفاء. سيُطبق متوسط السعر/كم على جميع التوليفات الأخرى.",
+    up_step2:"أدخل الأسعار الثابتة",
+    up_col_dep:"مدينة الانطلاق", up_col_arr:"مدينة الوصول", up_col_prix:"السعر الثابت (أوقية)",
+    up_col_dist:"المسافة (كم)",
+    up_confirm:"تأكيد وحساب جميع الأسعار",
+    up_processing:"جارٍ الحساب...",
+    ps1:"التحقق من البيانات المدخلة",
+    ps2:"حساب معدل السعر/كم بالاستيفاء",
+    ps3:"توليد جميع توليفات المدن",
+    ps4:"تحديث جدول trajet_prix في قاعدة البيانات",
+    ps5:"الإنهاء والتحقق",
+    up_success:"تم تحديث الأسعار بنجاح!",
+    up_nb_insert:"المسارات المحدّثة", up_pkm_calc:"أوقية/كم المحسوبة",
+    up_preview:"معاينة أول 50 تعريفة محسوبة",
+    up_reset:"تحديث جديد",
+    up_err_empty:"يرجى تعبئة جميع حقول النموذج.",
+    up_err_same:"السطر {n}: يجب أن تكون المدينتان مختلفتين.",
+    up_err_prix:"السطر {n}: يجب أن يكون السعر أكبر من 0."
+  }
+};
+
+let currentLang = 'fr';
+const allCities = {{ cities | tojson}};
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+// ══ LANGUE ══
+function setLang(l, btn) {
+  currentLang = l;
+  document.documentElement.setAttribute('lang', l);
+  document.documentElement.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (T[l][k] !== undefined) el.textContent = T[l][k];
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['city-from','city-to'].forEach(id => {
+    const sel = document.getElementById(id); if (!sel) return;
+    const saved = sel.value;
+    sel.querySelectorAll('option[data-original]').forEach(opt => {
+      const ar = opt.getAttribute('data-ar');
+      opt.textContent = (l === 'ar' && ar && ar.trim()) ? ar : cap(opt.getAttribute('data-original'));
+    });
+    sel.value = saved;
+  });
+  const fd = document.querySelector('#city-from option[value=""]');
+  const ta = document.querySelector('#city-to   option[value=""]');
+  if (fd) fd.textContent = T[l].select_dep;
+  if (ta) ta.textContent = T[l].select_arr;
+  ['result','error-msg'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+}
+
+// ══ NAVIGATION ══
+function showPage(page, navEl) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  navEl.classList.add('active');
+  if (page === 'trajets') loadTrajets();
+  closeSidebar();
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ══ SWAP ══
+document.getElementById('swap-btn')?.addEventListener('click', () => {
+  const a = document.getElementById('city-from'), b = document.getElementById('city-to');
+  [a.value, b.value] = [b.value, a.value];
+});
+
+// ══ CALCUL PRIX ══
+async function calcPrice() {
+  const from = document.getElementById('city-from').value;
+  const to   = document.getElementById('city-to').value;
+  const t    = T[currentLang];
+  document.getElementById('result').style.display    = 'none';
+  document.getElementById('error-msg').style.display = 'none';
+  if (!from || !to) { showError(t.err_select); return; }
+  if (from === to)  { showError(t.err_same);   return; }
+  const resp = await fetch('/api/price', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from, to })
+  });
+  const data = await resp.json();
+  if (!resp.ok) { showError(data.error || t.err_notfound); return; }
+  const getDisplay = (val) => {
+    if (currentLang === 'ar') {
+      const opt = document.querySelector(`option[value="${val}"][data-ar]`);
+      if (opt) { const ar = opt.getAttribute('data-ar'); if (ar && ar.trim()) return ar; }
+    }
+    return cap(val);
+  };
+  document.getElementById('r-from').textContent  = getDisplay(data.from);
+  document.getElementById('r-to').textContent    = getDisplay(data.to);
+  document.getElementById('r-dist').textContent  = data.distance.toLocaleString('fr-FR') + ' km';
+  document.getElementById('r-price').textContent = data.price.toLocaleString('fr-FR') + ' MRU';
+  document.getElementById('r-pkm').textContent   = data.price_per_km + ' MRU';
+  document.getElementById('result').style.display = 'block';
+}
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = '⚠ ' + msg; el.style.display = 'block';
+}
+async function goToPay() {
+  const from  = document.getElementById('r-from').textContent;
+  const to    = document.getElementById('r-to').textContent;
+  const price = document.getElementById('r-price').textContent;
+  const fromVal = document.getElementById('city-from').value;
+  const toVal   = document.getElementById('city-to').value;
+  try { await fetch('/api/price', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from: fromVal, to: toVal }) }); }
+  catch(e) { console.error(e); }
+  alert('✅ Paiement confirmé\n' + from + ' → ' + to + '\nPrix : ' + price);
+  loadDashboard();
+}
+function cancelOp() {
+  document.getElementById('city-from').value = '';
+  document.getElementById('city-to').value   = '';
+  document.getElementById('result').style.display    = 'none';
+  document.getElementById('error-msg').style.display = 'none';
+}
+
+// ══ TRAJETS ══
+async function loadTrajets() {
+  const t = T[currentLang];
+  const box = document.getElementById('trajets-container');
+  box.innerHTML = `<p class="empty-msg">${t.loading}</p>`;
+  try {
+    const resp = await fetch('/api/trajets');
+    const rows = await resp.json();
+    if (!Array.isArray(rows) || rows.length === 0) { box.innerHTML = `<p class="empty-msg">${t.no_data}</p>`; return; }
+    box.innerHTML = `<table class="trajets-table"><thead><tr>
+      <th>${t.th_dep}</th><th>${t.th_arr}</th><th>${t.th_dist}</th>
+      <th>${t.th_prix}</th><th>${t.th_date}</th><th>${t.th_per}</th>
+    </tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${cap(r.ville_depart)}</td><td>${cap(r.ville_arrivee)}</td>
+      <td>${r.distance_km} km</td><td><strong>${r.prix} MRU</strong></td>
+      <td>${r.date_trajet}</td><td>${r.periode}</td>
+    </tr>`).join('')}</tbody></table>`;
+  } catch(e) { box.innerHTML = `<p class="empty-msg">Erreur de connexion.</p>`; }
+}
+
+// ══ DASHBOARD ══
+async function loadDashboard() {
+  try {
+    const resp = await fetch('/api/dashboard');
+    const d    = await resp.json();
+    if (d.error) return;
+    document.getElementById('db-nb-villes').textContent  = d.nb_villes;
+    document.getElementById('db-nb-trajets').textContent = d.nb_trajets;
+    document.getElementById('db-avg-pkm').textContent    = d.avg_pkm + ' MRU';
+    document.getElementById('db-avg-prix').textContent   = d.avg_prix + ' MRU';
+    document.getElementById('db-avg-dist').textContent   = d.avg_dist + ' km';
+    document.getElementById('db-matin').textContent      = d.periodes['matin']      || 0;
+    document.getElementById('db-apm').textContent        = d.periodes['apres-midi'] || 0;
+    if (d.trajets_mois > 0) document.getElementById('db-trajets-mois').textContent = '+' + d.trajets_mois + ' ' + T[currentLang].trajets_mois;
+    const topEl = document.getElementById('db-top-trajets');
+    if (d.top_trajets && d.top_trajets.length > 0) {
+      topEl.innerHTML = d.top_trajets.map((r, i) => `<div class="top-item">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="top-rank">${i+1}</span>
+          <span class="top-route">${cap(r.depart)} → ${cap(r.arrivee)}</span>
+        </div><span class="top-price">${r.prix_moy} MRU</span></div>`).join('');
+    } else { topEl.innerHTML = `<p class="empty-msg">${T[currentLang].no_data}</p>`; }
+    const evoEl = document.getElementById('db-evolution');
+    if (d.evolution && d.evolution.length > 0) {
+      const maxNb = Math.max(...d.evolution.map(r => r.nb));
+      evoEl.innerHTML = d.evolution.map(r => {
+        const pct = maxNb > 0 ? Math.round((r.nb / maxNb) * 100) : 0;
+        return `<div class="bar-row"><span class="bar-label">${r.mois}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <span class="bar-val">${r.nb}</span></div>`;
+      }).join('');
+    } else { evoEl.innerHTML = `<p class="empty-msg">${T[currentLang].no_data}</p>`; }
+  } catch(e) { console.error('Dashboard error:', e); }
+}
+
+// ═══════════════════════════════════════════
+//  LOGIQUE : MISE À JOUR DES PRIX
+// ═══════════════════════════════════════════
+
+// Construire les options <select> des villes
+function buildCityOptions(selectedVal = '') {
+  let opts = `<option value="">–</option>`;
+  allCities.forEach(c => {
+    opts += `<option value="${c}" ${c === selectedVal ? 'selected' : ''}>${cap(c)}</option>`;
+  });
+  return opts;
+}
+
+// Génération dynamique des lignes du formulaire
+function genererLignes() {
+  const nb = parseInt(document.getElementById('nb-lignes').value);
+  if (isNaN(nb) || nb < 1) { alert('Veuillez entrer un nombre valide.'); return; }
+
+  const tbody = document.getElementById('prix-tbody');
+  tbody.innerHTML = '';
+  for (let i = 1; i <= nb; i++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="row-num">${i}</div></td>
+      <td><select name="dep_${i}" id="dep_${i}">${buildCityOptions()}</select></td>
+      <td><select name="arr_${i}" id="arr_${i}">${buildCityOptions()}</select></td>
+      <td><input type="number" name="prix_${i}" id="prix_${i}" min="1" placeholder="Ex: 1800" /></td>`;
+    tbody.appendChild(tr);
+  }
+  document.getElementById('step2-box').style.display = 'block';
+  document.getElementById('step2-box').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Validation + envoi vers l'API
+async function confirmerPrix() {
+  const t  = T[currentLang];
+  const nb = document.getElementById('prix-tbody').children.length;
+  const samples = [];
+
+  // Validation
+  for (let i = 1; i <= nb; i++) {
+    const dep  = document.getElementById(`dep_${i}`).value;
+    const arr  = document.getElementById(`arr_${i}`).value;
+    const prix = parseFloat(document.getElementById(`prix_${i}`).value);
+    if (!dep || !arr) { alert(t.up_err_empty); return; }
+    if (dep === arr)  { alert(t.up_err_same.replace('{n}', i)); return; }
+    if (!prix || prix <= 0) { alert(t.up_err_prix.replace('{n}', i)); return; }
+    samples.push({ ville_dep: dep, ville_arr: arr, prix_fixe: prix });
+  }
+
+  // Afficher la barre de progression
+  document.getElementById('btn-confirm').disabled = true;
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('update-result').style.display = 'none';
+  document.getElementById('progress-wrap').scrollIntoView({ behavior: 'smooth' });
+
+  // Animation de la barre de progression (étapes simulées)
+  const steps = ['ps-1','ps-2','ps-3','ps-4','ps-5'];
+  const bar   = document.getElementById('progress-bar');
+
+  async function animStep(idx, pct) {
+    steps.forEach((s, i) => {
+      const el = document.getElementById(s);
+      const icon = el.querySelector('.progress-step-icon');
+      if (i < idx)  { el.classList.add('done');   el.classList.remove('active'); icon.textContent = '✅'; }
+      if (i === idx){ el.classList.add('active');  el.classList.remove('done');  icon.textContent = '⚙️'; }
+      if (i > idx)  { el.classList.remove('done','active'); icon.textContent = '⏳'; }
+    });
+    bar.style.width = pct + '%';
+    await new Promise(r => setTimeout(r, 500));
+  }
+
+  await animStep(0, 15);
+  await animStep(1, 35);
+  await animStep(2, 55);
+
+  // Appel API réel
+  let result;
+  try {
+    await animStep(3, 75);
+    const resp = await fetch('/api/update-prix', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ samples })
+    });
+    result = await resp.json();
+    if (!resp.ok || result.error) throw new Error(result.error || 'Erreur serveur');
+  } catch(e) {
+    document.getElementById('progress-wrap').style.display = 'none';
+    document.getElementById('btn-confirm').disabled = false;
+    alert('❌ Erreur : ' + e.message);
+    return;
+  }
+
+  await animStep(4, 95);
+  await new Promise(r => setTimeout(r, 400));
+  bar.style.width = '100%';
+  await new Promise(r => setTimeout(r, 300));
+
+  // Marquer toutes les étapes comme terminées
+  steps.forEach(s => {
+    const el = document.getElementById(s);
+    el.classList.add('done'); el.classList.remove('active');
+    el.querySelector('.progress-step-icon').textContent = '✅';
+  });
+
+  // Afficher le résultat
+  setTimeout(() => {
+    document.getElementById('progress-wrap').style.display = 'none';
+    afficherResultat(result);
+  }, 500);
+}
+
+// Affichage du résultat final
+function afficherResultat(data) {
+  document.getElementById('up-nb-villes').textContent = data.nb_villes;
+  document.getElementById('up-nb-insert').textContent = data.nb_upserted;
+  document.getElementById('up-pkm').textContent       = data.prix_per_km + ' MRU';
+  document.getElementById('up-summary').textContent   =
+    `${data.nb_upserted} combinaisons mises à jour — taux interpolé : ${data.prix_per_km} MRU/km`;
+
+  const tbody = document.getElementById('preview-tbody');
+  tbody.innerHTML = '';
+  if (data.preview && data.preview.length > 0) {
+    data.preview.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${cap(r.ville_dep)}</td>
+        <td>${cap(r.ville_arr)}</td>
+        <td>${parseFloat(r.distance_km).toLocaleString('fr-FR')} km</td>
+        <td><span class="price-highlight">${parseFloat(r.prix).toLocaleString('fr-FR')} MRU</span></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  const resEl = document.getElementById('update-result');
+  resEl.style.display = 'block';
+  resEl.scrollIntoView({ behavior: 'smooth' });
+
+  document.getElementById('btn-confirm').disabled = false;
+  loadDashboard();
+}
+
+// Reset du formulaire
+function resetUpdateForm() {
+  document.getElementById('nb-lignes').value            = '3';
+  document.getElementById('prix-tbody').innerHTML       = '';
+  document.getElementById('step2-box').style.display    = 'none';
+  document.getElementById('progress-wrap').style.display= 'none';
+  document.getElementById('update-result').style.display= 'none';
+  document.getElementById('btn-confirm').disabled       = false;
+  document.getElementById('step1-box').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ══ INIT ══
+window.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
 </body>
 </html>
